@@ -2,6 +2,7 @@
 
 | Year 📅 | Stars ⭐ |
 | -- | -- |
+| 2026 | 0/24 |
 | 2025 | 21/24 |
 | 2024 | 30/50 |
 | 2023 | 29/50 |
@@ -15,6 +16,15 @@
 | 2015 | 0/50 |
 
 ### Learnings
+
+#### 2026
+
+Constraints: no external crates, standard library only
+
+| Day | Main learnings |
+| -- | -- |
+| [1](2025/src/bin/day1.rs) | TBD |
+
 
 #### 2025
 
