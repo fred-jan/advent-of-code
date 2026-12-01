@@ -15,7 +15,8 @@ impl FromStr for Problem {
 }
 
 impl Problem {
-    pub fn part_1(&self) -> u32 {
+    // Generates sorted ID frequency table (low -> high)
+    fn id_freqs(&self) -> Vec<(u32, usize)> {
         // Create a sorted list of IDs
         let mut sorted_ids = self.ids.clone();
         sorted_ids.sort();
@@ -26,11 +27,24 @@ impl Problem {
             .map(|chunk| (*chunk.first().unwrap(), chunk.len()))
             .collect();
 
-        // Sort IDs from least frequent to most frequent
+        // Sort from low frequency to high frequency
         id_counts.sort_by_key(|a| a.1);
+        id_counts
+    }
 
+    pub fn part_1(&self) -> u32 {
         // Take product of 3 most frequent IDs
-        id_counts.iter().rev().take(3).map(|(id, _)| id).product()
+        self.id_freqs()
+            .iter()
+            .rev()
+            .take(3)
+            .map(|(id, _)| id)
+            .product()
+    }
+
+    pub fn part_2(&self) -> u32 {
+        // Take product of 3 least frequent IDs
+        self.id_freqs().iter().take(3).map(|(id, _)| id).product()
     }
 }
 
@@ -41,6 +55,7 @@ fn main() {
         .unwrap();
 
     println!("Part 1: {}", problem.part_1()); // Attempts: 16309368
+    println!("Part 2: {}", problem.part_2()); // Attempts: 60294190
 }
 
 #[cfg(test)]
@@ -74,5 +89,10 @@ pub mod tests {
     #[test]
     fn test_sample_part_1() {
         assert_eq!(186276, SAMPLE.parse::<Problem>().unwrap().part_1())
+    }
+
+    #[test]
+    fn test_sample_part_2() {
+        assert_eq!(193050, SAMPLE.parse::<Problem>().unwrap().part_2())
     }
 }
