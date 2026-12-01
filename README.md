@@ -19,11 +19,11 @@
 
 #### 2026
 
-Constraints: no external crates, standard library only
+Constraints: no external crates, standard library only. AI can only be used for learning purposes on already completed problems.
 
 | Day | Main learnings |
 | -- | -- |
-| [1](2025/src/bin/day1.rs) | Refresher on everything that is Rust |
+| [1](2026/src/bin/day1.rs) | Refresher on everything that is Rust |
 
 
 #### 2025

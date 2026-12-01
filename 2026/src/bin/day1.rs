@@ -9,7 +9,11 @@ impl FromStr for Problem {
 
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         Ok(Self {
-            ids: string.lines().filter_map(|num| num.parse().ok()).collect(),
+            ids: string
+                .lines()
+                // Map ParseIntErr to our Err
+                .map(|num| num.parse().map_err(|e| format!("{num:?}: {e}")))
+                .collect::<Result<Vec<u32>, _>>()?,
         })
     }
 }
@@ -24,7 +28,7 @@ impl Problem {
         // Create a frequency table for the IDs
         let mut id_counts: Vec<(u32, usize)> = sorted_ids
             .chunk_by(|a, b| a == b)
-            .map(|chunk| (*chunk.first().unwrap(), chunk.len()))
+            .map(|chunk| (chunk[0], chunk.len()))
             .collect();
 
         // Sort from low frequency to high frequency
