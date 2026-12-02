@@ -1,4 +1,4 @@
-use std::{fs, str::FromStr};
+use std::{fs, str::FromStr, vec};
 
 struct Problem {
     robot: Robot,
@@ -19,6 +19,10 @@ impl FromStr for Problem {
 impl Problem {
     pub fn part_1(&self) -> usize {
         self.robot.distance(&self.program)
+    }
+
+    pub fn part_2(&self) -> usize {
+        self.robot.max_distance(&self.program)
     }
 }
 
@@ -50,6 +54,33 @@ impl Robot {
 
         // Read the cursor index
         waypoints.next().unwrap().0
+    }
+
+    pub fn max_distance(&self, program: &WaypointSequence) -> usize {
+        let mut program_waypoints = vec![];
+
+        for wp_pattern in self
+            .pattern
+            .waypoints
+            .iter()
+            .cloned()
+            .skip(1)
+            .chain(std::iter::once(self.pattern.waypoints[0]))
+            .rev()
+        {
+            program_waypoints.append(
+                &mut program
+                    .waypoints
+                    .iter()
+                    .filter(|wp_program| **wp_program == wp_pattern)
+                    .copied()
+                    .collect(),
+            )
+        }
+
+        self.distance(&WaypointSequence {
+            waypoints: program_waypoints,
+        })
     }
 }
 
@@ -103,6 +134,7 @@ fn main() {
         .unwrap();
 
     println!("Part 1: {}", problem.part_1()); // Attempts: 3660
+    println!("Part 2: {}", problem.part_2()); // Attempts: 6067
 }
 
 #[cfg(test)]
@@ -124,6 +156,24 @@ pub mod tests {
         assert_eq!(
             35,
             robot.distance(&"vvvvvv".parse::<WaypointSequence>().unwrap())
+        );
+    }
+
+    #[test]
+    fn test_sample_part_2() {
+        let robot = Robot::new(WaypointSequence::from_str("roygbv").unwrap());
+
+        assert_eq!(
+            33,
+            robot.max_distance(&"vrvbvg".parse::<WaypointSequence>().unwrap())
+        );
+        assert_eq!(
+            55,
+            robot.max_distance(&"groovyyoyo".parse::<WaypointSequence>().unwrap())
+        );
+        assert_eq!(
+            103,
+            robot.max_distance(&"roygbvroygbvroygbv".parse::<WaypointSequence>().unwrap())
         );
     }
 }
