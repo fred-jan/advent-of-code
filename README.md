@@ -2,7 +2,7 @@
 
 | Year 📅 | Stars ⭐ |
 | -- | -- |
-| 2026 | 5/24 |
+| 2026 | 6/24 |
 | 2025 | 21/24 |
 | 2024 | 30/50 |
 | 2023 | 29/50 |
@@ -25,7 +25,7 @@ Constraints: no external crates, standard library only. AI can only be used for 
 | -- | -- |
 | [1](2026/src/bin/day1.rs) | Refresher on everything that is Rust |
 | [2](2026/src/bin/day2.rs) | Usage of `cycle` in iterators and a gentle reunion with the borrow checker |
-| [3](2026/src/bin/day3.rs) | Refresher on raster representation |
+| [3](2026/src/bin/day3.rs) | Refresher on raster representation and spatial reasoning |
 
 
 #### 2025
