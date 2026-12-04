@@ -21,6 +21,17 @@ impl Problem {
             .map(|barcode| barcode.instructions())
             .sum()
     }
+
+    pub fn part_2(&self) -> usize {
+        Barcode::new(
+            self.barcodes
+                .iter()
+                .map(|barcode| barcode.contents.as_str())
+                .collect::<String>()
+                .as_str(),
+        )
+        .instructions()
+    }
 }
 
 struct Barcode {
@@ -103,19 +114,37 @@ fn main() {
         .unwrap();
 
     println!("Part 1: {}", problem.part_1()); // Attempts: 8725, 8041
+    println!("Part 2: {}", problem.part_2()); // Attempts: 1601
 }
 
 #[cfg(test)]
 pub mod tests {
     use super::*;
 
-    const SAMPLE: &str = r#"
+    const SAMPLE1: &str = r#"
 rgbrgbrgbr
 ?rv
 o??v???y
 ??bg?v??
 ??b?????
 ???
+"#;
+
+    const SAMPLE2: &str = r#"
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
 "#;
 
     #[test]
@@ -127,10 +156,15 @@ o??v???y
         assert_eq!(Barcode::new("??b?????").instructions(), 1);
         assert_eq!(Barcode::new("???").instructions(), 1);
 
-        assert_eq!(Problem::from_str(SAMPLE).unwrap().part_1(), 16);
+        assert_eq!(Problem::from_str(SAMPLE1).unwrap().part_1(), 16);
 
         assert_eq!(Barcode::new("b?").instructions(), 1);
         assert_eq!(Barcode::new("vr??????").instructions(), 2);
         assert_eq!(Barcode::new("?b?").instructions(), 1);
+    }
+
+    #[test]
+    fn test_sample_part_2() {
+        assert_eq!(Problem::from_str(SAMPLE2).unwrap().part_2(), 16);
     }
 }
