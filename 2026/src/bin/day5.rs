@@ -16,7 +16,11 @@ impl FromStr for Problem {
 
 impl Problem {
     pub fn part_1(&self) -> usize {
-        self.microwave.three_button_max_sum()
+        self.microwave.max_sum(3)
+    }
+
+    pub fn part_2(&self) -> usize {
+        self.microwave.max_sum(100)
     }
 }
 
@@ -38,39 +42,46 @@ impl FromStr for Microwave {
 }
 
 impl Microwave {
-    fn three_button_max_sum(&self) -> usize {
-        let mut results: Vec<usize> = vec![];
+    // Presses each button once with the given input as starting display value
+    fn press_buttons(&self, input: usize) -> Vec<usize> {
+        self.buttons
+            .iter()
+            .map(|button| button.press(input))
+            .filter(|output| *output < 10000)
+            .collect()
+    }
 
-        for first in self.buttons.iter() {
-            let first_result = first.press(0);
-            results.push(first_result);
+    fn press_buttons_recursive(
+        &self,
+        inputs: Vec<usize>,
+        max_iterations: usize,
+        iteration: usize,
+    ) -> Vec<usize> {
+        let mut outputs: Vec<usize> = inputs
+            .iter()
+            .flat_map(|input| self.press_buttons(*input))
+            .collect();
 
-            // if first_result > 0 {
-            //     println!("{first_result}: {first:?}");
-            // }
+        outputs.sort_unstable();
+        outputs.dedup();
 
-            for second in self.buttons.iter() {
-                let second_result = second.press(first_result);
-                results.push(second_result);
-
-                // if second_result > 0 {
-                //     println!("{second_result}: {first:?} {second:?}");
-                // }
-
-                for third in self.buttons.iter() {
-                    let third_result = third.press(second_result);
-                    results.push(third_result);
-
-                    // if third_result > 0 {
-                    //     println!("{third_result}: {first:?} {second:?} {third:?}");
-                    // }
-                }
-            }
+        if inputs == outputs {
+            // println!("Inputs same as outputs");
+            return outputs;
         }
 
-        results.sort_unstable();
-        results.dedup();
-        results.iter().sum()
+        if iteration >= max_iterations {
+            // println!("Max iterations reached: {max_iterations}");
+            return outputs;
+        }
+
+        self.press_buttons_recursive(outputs, max_iterations, iteration + 1)
+    }
+
+    fn max_sum(&self, max_iterations: usize) -> usize {
+        self.press_buttons_recursive(vec![0], max_iterations, 1)
+            .iter()
+            .sum()
     }
 }
 
@@ -152,6 +163,7 @@ fn main() {
         .unwrap();
 
     println!("Part 1: {}", problem.part_1()); // Attempts: 18827
+    println!("Part 2: {}", problem.part_2()); // Attempts: 40752998
 }
 
 #[cfg(test)]
@@ -182,5 +194,10 @@ pub mod tests {
     #[test]
     fn test_sample_part_1() {
         assert_eq!(Problem::from_str(SAMPLE).unwrap().part_1(), 4268);
+    }
+
+    #[test]
+    fn test_sample_part_2() {
+        assert_eq!(Problem::from_str(SAMPLE).unwrap().part_2(), 35332647);
     }
 }
