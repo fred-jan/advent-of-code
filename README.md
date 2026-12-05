@@ -2,7 +2,7 @@
 
 | Year 📅 | Stars ⭐ |
 | -- | -- |
-| 2026 | 8/24 |
+| 2026 | 9/24 |
 | 2025 | 21/24 |
 | 2024 | 30/50 |
 | 2023 | 29/50 |
@@ -27,6 +27,7 @@ Constraints: no external crates, standard library only. AI can only be used for 
 | [2](2026/src/bin/day2.rs) | Usage of `cycle` in iterators and a gentle reunion with the borrow checker |
 | [3](2026/src/bin/day3.rs) | Refresher on raster representation and spatial reasoning |
 | [4](2026/src/bin/day4.rs) | Repeated pattern detection techniques (repetition = think modulo) |
+| [5](2026/src/bin/day5.rs) | Brushed up parsing skills |
 
 
 #### 2025
