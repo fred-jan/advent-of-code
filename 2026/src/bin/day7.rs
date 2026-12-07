@@ -1,4 +1,4 @@
-use std::{fs, str::FromStr};
+use std::{fs, ops::Sub, str::FromStr, vec};
 
 #[derive(Debug)]
 struct Problem {
@@ -27,11 +27,37 @@ impl Problem {
             .map(|instruction| &instruction.direction)
     }
 
+    fn with_inverse_instructions(&self) -> Self {
+        Self {
+            instructions: self
+                .instructions
+                .iter()
+                .cloned()
+                .chain(
+                    self.instructions
+                        .iter()
+                        .flat_map(|instruction| instruction.invert()),
+                )
+                .collect(),
+        }
+    }
+
     fn coordinates_of(&self, location: &str) -> Result<(u32, u32), String> {
+        // TODO: do not process rules that are in progress
+        // Adjust direction_for so that the inverse of the active rule is never selected?
+
+        println!("Looking up {location}");
         match self.direction_for(&location.to_string()) {
-            Some(Direction::At(x, y)) => Ok((*x, *y)),
-            Some(Direction::Offset(other_symbol, dx, dy)) => {
-                let (x, y) = self.coordinates_of(other_symbol)?;
+            Some(Direction::At(x, y)) => {
+                println!("{location}: at ({x},{y})");
+
+                Ok((*x, *y))
+            }
+            Some(Direction::Offset(ref_location, dx, dy)) => {
+                let (x, y) = self.coordinates_of(ref_location)?;
+
+                println!("{location}: offset ({dx},{dy}) from {ref_location}");
+
                 Ok(((x as i32 + dx) as u32, (y as i32 + dy) as u32))
             }
             Some(Direction::Between(left, right)) => {
@@ -41,11 +67,22 @@ impl Problem {
                 let new_x = lx.min(rx) + lx.abs_diff(rx) / 2;
                 let new_y = ly.min(ry) + ly.abs_diff(ry) / 2;
 
-                // println!("Between ({lx},{ly}) and ({rx},{ry}) is ({new_x},{new_y}))");
+                println!("{location}: Between ({lx},{ly}) and ({rx},{ry}) is ({new_x},{new_y}))");
 
                 Ok((new_x, new_y))
             }
-            _ => Err("Invalid direction".to_string()),
+            Some(Direction::InvertedBetween(from, ref_location)) => {
+                println!("{location}: Add {from}->{ref_location} to {from}");
+
+                let (x, y) = self.coordinates_of(from)?;
+                let (rx, ry) = self.coordinates_of(ref_location)?;
+
+                let new_x = (x as i32 + (rx as i32 - x as i32)) as u32;
+                let new_y = (y as i32 + (ry as i32 - y as i32)) as u32;
+
+                Ok((new_x, new_y))
+            }
+            _ => Err(format!("No direction for {location}")),
         }
     }
 }
@@ -70,11 +107,34 @@ impl FromStr for Instruction {
     }
 }
 
+impl Instruction {
+    fn invert(&self) -> Vec<Self> {
+        match &self.direction {
+            Direction::Offset(other_location, dx, dy) => vec![Self {
+                location: other_location.clone(),
+                direction: Direction::Offset(self.location.clone(), -dx, -dy),
+            }],
+            Direction::Between(left, right) => vec![
+                Self {
+                    location: left.clone(),
+                    direction: Direction::InvertedBetween(self.location.clone(), right.clone()),
+                },
+                Self {
+                    location: right.clone(),
+                    direction: Direction::InvertedBetween(self.location.clone(), left.clone()),
+                },
+            ],
+            _ => vec![],
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 enum Direction {
     At(u32, u32),
     Offset(String, i32, i32),
     Between(String, String),
+    InvertedBetween(String, String),
 }
 
 impl FromStr for Direction {
@@ -116,7 +176,14 @@ fn main() {
         .parse::<Problem>()
         .unwrap();
 
-    println!("Part 1: {:?}", problem.coordinates_of("SHOVEL").ok()); // Attempts: (13156,13841)
+    // println!("Part 1: {:?}", problem.coordinates_of("SHOVEL").ok()); // Attempts: (13156,13841)
+    println!(
+        "Part 2: {:?}",
+        problem
+            .with_inverse_instructions()
+            .coordinates_of("X")
+            .unwrap()
+    ); // Attempts: ()
 }
 
 #[cfg(test)]
