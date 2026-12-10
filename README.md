@@ -2,7 +2,7 @@
 
 | Year 📅 | Stars ⭐ |
 | -- | -- |
-| 2026 | 14/24 |
+| 2026 | 15/24 |
 | 2025 | 21/24 |
 | 2024 | 30/50 |
 | 2023 | 29/50 |
@@ -31,6 +31,7 @@ Constraints: no external crates, standard library only. AI can only be used for 
 | [6](2026/src/bin/day6.rs) | Discovered the `VecDeque` vector |
 | [7](2026/src/bin/day7.rs) |  |
 | [8](2026/src/bin/day7.rs) | String manipulation & slicing, but above all analytical skills |
+| [9](2026/src/bin/day7.rs) | Implementing the `Display` trait |
 
 
 #### 2025
